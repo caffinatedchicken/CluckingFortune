@@ -18,13 +18,19 @@ button.on{background:var(--bone);color:var(--ink)}button.go{background:var(--gol
 .slot button.sel,.q button.sel{outline:3px solid var(--gold)}
 .box{border-top:1px solid var(--line);padding:16px 0}.say{font-size:20px;margin:.3em 0}.hen{font-family:Georgia,serif;font-style:italic;color:var(--gold)}
 .rune svg path{fill:none;stroke:var(--red);stroke-width:7;stroke-linejoin:round;stroke-linecap:round}
+.lay{display:grid!important;gap:8px!important;grid-template-columns:repeat(var(--n),minmax(0,122px))}.lay .slot{width:auto;position:relative;min-width:0}.lay .slot button{width:100%;height:auto;aspect-ratio:2/3;margin:0 0 4px;position:relative}
+.lay .face{padding:4px;justify-content:space-evenly}.lay .face .ta{width:100%}.lay .art{width:94%;display:grid;place-items:center}.lay .rune svg{width:56%;height:auto}.lay .face b{font-size:12px}
+.lay i{position:absolute;left:0;top:0;min-width:22px;padding:0 5px;font:700 13px/20px system-ui;background:var(--gold);color:var(--ink);border-radius:0 0 7px 0}
+.lay .x{z-index:1;transform:rotate(90deg) scale(.8)}.lay .want{z-index:2}.lay .want button{border:2px solid var(--gold)}.lay .hole{width:100%;height:100%;display:grid;place-items:center;font-size:30px;color:var(--mut)}.lay .own button{border-style:dashed}
+@media(max-width:600px){.lay.ten .face b{display:none}.lay .face b{font-size:11px;overflow-wrap:anywhere}.slot{font-size:13px}}
+dialog{width:min(820px,96vw);max-width:none;height:88vh;background:var(--bg);color:var(--bone);border:1px solid var(--gold);border-radius:12px;padding:14px}dialog::backdrop{background:#000a}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:10px}.grid button{height:180px;padding:0;overflow:hidden}
 .read{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--gold);padding:10px 0}.read p{margin:.3em 0}
 details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font:700 20px Georgia,serif}details p{max-width:66ch}
 .q{display:grid;gap:8px;max-width:520px;margin:auto}.q .face{width:128px;height:198px;border-radius:8px;margin:auto}.q button{text-align:left}.good{background:#3b7a4c!important}.bad{background:#7a3328!important}
 </style></head><body>
 <header><h1>🐔 CluckingFortune</h1><div class="row" style="margin:0"><button id="lang"></button></div><nav class="row" id="nav" style="margin:0;width:100%"></nav></header>
-<main id="m"></main>
+<main id="m"></main><dialog id="dlg"></dialog>
 <script>
 const MAJ=`🎒|Narren|The Fool|Spring ud i det. Du ved ikke alt endnu, og det er okay.|Leap in. You don't know everything yet, and that's fine.|Tænk ét skridt længere, før du hopper.|Think one step further before you jump.
 🪄|Magikeren|The Magician|Du har allerede værktøjet. Brug det.|You already have the tools. Use them.|Evner, der ligger ubrugt, eller nogen, der blærer sig.|Unused talent, or someone showing off.
@@ -169,6 +175,9 @@ r:[
 [['Én rune','One rune'],['Tag én op af posen. Start her.','Pull one from the bag. Start here.'],[['Din rune','Your rune']]],
 [['De tre norner','The three Norns'],['Opkaldt efter Urd, Verdandi og Skuld. Selve lægningen er moderne.','Named after Urd, Verdandi and Skuld. The spread itself is modern.'],[['Urd: det, der var','Urd: what was'],['Verdandi: det, der bliver til','Verdandi: what is becoming'],['Skuld: det, der skal komme','Skuld: what shall be']]],
 [['Runekorset','Rune cross'],['Fem runer til en større ting.','Five runes for a bigger matter.'],[['Dig nu','You now'],['Bag dig','Behind you'],['Foran dig','Ahead'],['Det, der hjælper','What helps'],['Det, der driller','What hinders']]]]};
+const LAY={1:[1,[[1,1]]],3:[3,[[1,1],[1,2],[1,3]]],5:[3,[[3,2],[3,1],[3,3],[1,2],[5,2]]],10:[4,[[4,2],[4,2],[6,2],[4,1],[2,2],[4,3],[7,4],[5,4],[3,4],[1,4]]]};
+const O={app:['Appen trækker','App draws'],own:['Jeg har mine egne kort','I have my own cards'],ownr:['Jeg har mine egne runer','I have my own runes'],hint:['Træk fra dit eget sæt. Tryk på feltet, og vælg det, du fik.','Draw from your own set. Tap the slot and pick what you got.'],clear:['Ryd felterne','Clear slots'],next:['Næste','Next'],turn:['Vend det om','Turn it over'],swap:['Skift','Change'],close:['Luk','Close'],story:['Hele historien','The whole story'],M:['Store kort','Major']};
+const o=k=>O[k][L()];
 const HEN=[['Hønen nikker klogt. Den så et korn.','The hen nods wisely. She saw a grain.'],['Hønen siger, at det betyder regn. Det siger den hver gang.','The hen says it means rain. She always does.'],['Hønen er enig, men har glemt i hvad.','The hen agrees, but forgot with what.'],['Hønen vil gerne se kortet igen. Det smagte godt.','The hen would like that one back. It tasted good.'],['Stort varsel, siger hønen. Eller en regnorm.','A great omen, says the hen. Or a worm.'],['Hønen kræver betaling i majs.','The hen requires payment in corn.'],['BAWK. Hønen uddyber ikke.','BAWK. The hen will not elaborate.']];
 const GUIDE=[
 [['Kom i gang på ét minut','Start in one minute'],['Vælg runer eller tarot. Tænk på et spørgsmål. Træk ét kort, og læs den ene sætning. Færdig.|Åbne spørgsmål virker bedst. "Hvad skal jeg være opmærksom på?" giver mere end "bliver jeg rig?".|Kortene kender ikke fremtiden. De giver dig et billede at tænke ud fra, og det er tit nok til at få øje på noget.','Pick runes or tarot. Think of a question. Draw one and read the one sentence. Done.|Open questions work best. "What should I notice?" beats "will I be rich?".|The cards do not know the future. They give you an image to think with, and that is often enough to spot something.']],
@@ -182,7 +191,7 @@ const T={learn:['Lær','Learn'],draw:['Træk','Draw'],look:['Slå op','Look up']
 const t=k=>T[k][L()];
 let S={lang:'da',deck:'r',sp:0,rev:false,log:[],miss:{},at:{r:0,t:0}};
 try{Object.assign(S,JSON.parse(localStorage.cluckingfortune||'{}'))}catch(e){}
-const keep=()=>{try{localStorage.cluckingfortune=JSON.stringify(S)}catch(e){}};
+const keep=()=>{try{S.D=D;localStorage.cluckingfortune=JSON.stringify(S)}catch(e){}};
 const rnd=n=>{const a=new Uint32Array(1),m=2**32-2**32%n;do crypto.getRandomValues(a);while(a[0]>=m);return a[0]%n};
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -256,7 +265,11 @@ return id=>{const m=/^M(\d+)$/.exec(id);const h=m?major[+m[1]]():minor(+id[1],+i
 const art=c=>c.k=='r'?`<svg viewBox="0 0 60 100" aria-hidden="true"><path d="${c.path}"/></svg>`:A(c.id);
 const face=(c,rv,hide,big)=>`<span class="face ${c.k=='r'?'rune':'tar'} ${big&&c.k=='t'?'big':''} ${rv?'rev':''}"><b>${hide?'&nbsp;':c.top}</b><span class="art">${art(c)}</span><b>${hide?'&nbsp;':esc(c.n[L()])}</b></span>`;
 const info=(c,rv)=>`<h2>${esc(c.n[L()])}${rv?' · '+t('up'):''}</h2><p class="say">${esc((rv?c.r:c.u)[L()])}</p><p class="mut">${t('mem')}: ${esc(c.h[L()])}</p>`;
-let tab='learn',L3=null,D=null,sel=-1,Q=null;
+let tab='learn',L3=null,D=S.D&&S.D.c.length==(SP[S.deck][S.sp]||[0,0,[]])[2].length?S.D:null,sel=-1,Q=null,grp='M';
+const fresh=()=>({q:'',c:SP[S.deck][S.sp][2].map(()=>({id:null,r:false,h:rnd(HEN.length),o:false}))});
+function picker(){const used=D.c.filter((x,i)=>i!=sel).map(x=>x.id),dl=$('#dlg'),pos=SP[S.deck][S.sp][2][sel][L()];
+dl.innerHTML=`<div class="row" style="justify-content:space-between;margin-top:0"><h2 style="margin:0">${sel+1}. ${pos}</h2><button data-x="1">${o('close')}</button></div>${S.deck=='t'?`<div class="row">${['M','s0','s1','s2','s3'].map((k,i)=>`<button data-g="${k}" class="${grp==k?'on':''}">${i?SUITS[i-1][1+L()]:o('M')}</button>`).join('')}</div>`:''}<div class="grid">${deck().filter(c=>c.k=='r'||c.id.startsWith(grp)).map(c=>`<button data-p="${c.id}" ${used.includes(c.id)?'disabled style="opacity:.3"':''}>${face(c)}</button>`).join('')}</div>`;
+if(!dl.open)dl.showModal()}
 const deckBtns=()=>`<div class="row">${['r','t'].map(d=>`<button data-deck="${d}" aria-pressed="${S.deck==d}" class="${S.deck==d?'on':''}">${t(d)}</button>`).join('')}</div>`;
 function nav(){document.documentElement.lang=S.lang;$('#lang').textContent=S.lang=='da'?'English':'Dansk';$('#nav').innerHTML=['learn','draw','look','guide','prac','log'].map(k=>`<button data-tab="${k}" class="${tab==k?'on':''}">${t(k)}</button>`).join('')}
 const FACTS=GUIDE.slice(1).flatMap(g=>g[1][0].split('|').map((d,i)=>[d,g[1][1].split('|')[i]]));
@@ -270,10 +283,12 @@ return deckBtns()+`<div class="q">${face(p[n],0,1)}<p>${n?w('left')+'. ':''}${w(
 if(L3.s=='end'){const f=FACTS[Math.floor(Math.max(0,n-1)/3)%FACTS.length];return`<div class="q"><p class="say">${w('end')}</p><p class="hen">🐔 ${HEN[L3.h][L()]}</p><b>${w('fact')}</b><p style="margin:0">${f[L()]}</p>${n<p.length?`<button id="lgo">${w('more')}</button>`:''}${bar}</div>`}
 const c=p[n];if(L3.s=='see')return`<div class="q">${face(c,0,0,1)}<div>${info(c)}</div><button class="go" id="lgot" style="text-align:center">${w('got')}</button><button id="lstop" style="text-align:center">${w('stop')}</button></div>`;
 return`<div class="q"><p class="say">${esc(c.u[L()])}</p><b>${w('which')}</b><div class="row" style="justify-content:center">${L3.o.map(o=>`<button data-l="${o}" ${L3.a?'disabled':''} aria-label="${esc(byId(o).n[L()])}" class="${L3.a&&o==c.id?'sel':''}" style="padding:0;overflow:hidden">${face(byId(o),0,byId(o).k=='r'&&!L3.a)}</button>`).join('')}</div>${L3.a?`<p>${L3.a==c.id?w('yes'):w('no')+' <b>'+esc(c.n[L()])+'</b>. '+esc(c.h[L()])}</p><button class="go" id="lnext" style="text-align:center">${w('on')}</button>`:''}</div>`},
-draw(){const sp=SP[S.deck],s=sp[S.sp]||sp[0];let h=deckBtns()+`<div class="row">${sp.map((x,i)=>`<button data-sp="${i}" class="${x==s?'on':''}">${x[0][L()]}</button>`).join('')}</div><p>${s[1][L()]}</p><div class="row"><input id="q" maxlength="200" aria-label="${t('q')}" placeholder="${t('q')}" style="flex:1;min-width:200px" value="${esc(D?D.q:'')}"><label><input type="checkbox" id="rev" style="min-height:0" ${S.rev?'checked':''}> ${t('rev')}</label><button class="go" id="go">${t('go')}</button></div>`;
-if(D){h+=`<p class="mut">${t('tap')}</p><div id="cards">${D.c.map((x,i)=>{const c=byId(x.id);return`<div class="slot"><button data-i="${i}" class="${sel==i?'sel':''}" aria-label="${esc(s[2][i][L()]+(x.o?': '+c.n[L()]:''))}">${x.o?face(c,x.r):`<span class="back">${i+1}</span>`}</button>${s[2][i][L()]}</div>`}).join('')}</div>`;
-if(sel>=0){const x=D.c[sel];h+=`<div class="box read" aria-live="polite"><div class="mut">${s[2][sel][L()]}</div>${info(byId(x.id),x.r)}<p class="hen">🐔 ${HEN[x.h][L()]}</p></div>`}
-if(D.c.every(x=>x.o))h+=`<button id="save" ${D.s?'disabled':''}>${t(D.s?'saved':'save')}</button>`}return h},
+draw(){const sp=SP[S.deck],s=sp[S.sp]||sp[0],n=s[2].length;if(S.own&&!D)D=fresh();
+let h=deckBtns()+`<div class="row">${sp.map((x,i)=>`<button data-sp="${i}" class="${x==s?'on':''}">${x[0][L()]}</button>`).join('')}</div><div class="row">${[0,1].map(v=>`<button data-own="${v}" class="${!!S.own==!!v?'on':''}">${v?o(S.deck=='r'?'ownr':'own'):o('app')}</button>`).join('')}</div><p>${s[1][L()]}</p><div class="row"><input id="q" maxlength="200" aria-label="${t('q')}" placeholder="${t('q')}" style="flex:1;min-width:200px" value="${esc(D?D.q:'')}">${S.own?`<button id="clear">${o('clear')}</button>`:`<label><input type="checkbox" id="rev" style="min-height:0" ${S.rev?'checked':''}> ${t('rev')}</label><button class="go" id="go">${t('go')}</button>`}</div>`;
+if(D){const nx=D.c.findIndex(x=>!x.o),[cols,pos]=LAY[n];
+h+=`<p class="mut">${S.own?o('hint'):t('tap')}${nx>=0?` <b style="color:var(--gold)">${o('next')}: ${nx+1}. ${s[2][nx][L()]}</b>`:''}</p><div id="cards" class="lay ${n==10?'ten':''}" style="--n:${cols}">${D.c.map((x,i)=>{const c=x.id&&byId(x.id);return`<div class="slot ${i==1&&n==10?'x':''} ${i==nx?'want':''} ${S.own&&!x.o?'own':''}" style="grid-area:${pos[i][0]}/${pos[i][1]}/span 2"><button data-i="${i}" class="${sel==i?'sel':''}" aria-label="${esc((i+1)+'. '+s[2][i][L()]+(x.o?': '+c.n[L()]:''))}">${x.o?face(c,x.r):S.own?'<span class="hole">+</span>':'<span class="back"></span>'}<i>${i+1}</i></button>${n<10?s[2][i][L()]:''}</div>`}).join('')}</div>`;
+if(sel>=0&&D.c[sel].o){const x=D.c[sel],c=byId(x.id);h+=`<div class="box read" aria-live="polite"><div class="mut">${sel+1}. ${s[2][sel][L()]}</div>${info(c,x.r)}<p class="hen">🐔 ${HEN[x.h][L()]}</p><div class="row" style="margin:6px 0 0">${nx>=0?`<button class="go" data-i="${nx}">${o('next')}: ${s[2][nx][L()]}</button>`:''}${S.own?`${c.r?`<button id="turn">${o('turn')}</button>`:''}<button id="swap">${o('swap')}</button>`:''}</div></div>`}
+if(nx<0)h+=`${n>1?`<div class="box"><h2>${o('story')}</h2>${D.c.map((x,i)=>{const c=byId(x.id);return`<p><span class="mut">${i+1}. ${s[2][i][L()]}</span><br><b>${esc(c.n[L()])}${x.r?' · '+t('up'):''}.</b> ${esc((x.r?c.r:c.u)[L()])}</p>`}).join('')}</div>`:''}<button id="save" ${D.s?'disabled':''}>${t(D.s?'saved':'save')}</button>`}return h},
 guide:()=>GUIDE.map((g,i)=>`<details ${i?'':'open'}><summary>${g[0][L()]}</summary>${g[1][L()].split('|').map(p=>`<p>${p}</p>`).join('')}</details>`).join(''),
 look:()=>deckBtns()+`<input id="find" aria-label="${t('find')}" placeholder="${t('find')}"><div id="one"></div><div class="grid" style="margin-top:14px">${deck().map(c=>`<button data-c="${c.id}">${face(c)}</button>`).join('')}</div>`,
 prac(){if(!Q)return deckBtns()+`<p>${t('five')}</p><button class="go" id="qs">${t('start')}</button>`;
@@ -284,6 +299,9 @@ function show(){nav();$('#m').innerHTML=V[tab]()}
 function quiz(){const p=deck(),w=[...p];p.forEach(c=>{for(let i=0;i<(S.miss[c.id]||0)*4;i++)w.push(c)});const pick=[];for(const c of shuf(w)){if(!pick.includes(c))pick.push(c);if(pick.length==5)break}
 Q={i:0,ok:0,a:null,q:pick.map(c=>({c,o:shuf([c,...shuf(p.filter(x=>x!=c)).slice(0,2)])}))}}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.x){$('#dlg').close();return}if(d.g){grp=d.g;picker();return}if(b.id=='swap'){picker();return}
+if(d.i&&S.own&&!D.c[+d.i].o){sel=+d.i;picker();return}
+if(d.p){Object.assign(D.c[sel],{id:d.p,r:false,o:true});D.s=false;$('#dlg').close();keep();show();$(`[data-i="${sel}"]`).focus({preventScroll:true});return}
 if(b.id=='lang')S.lang=S.lang=='da'?'en':'da';
 else if(d.tab){tab=d.tab;Q=null;L3=null}
 else if(b.id=='over'){S.at[S.deck]=0;L3=null}
@@ -294,9 +312,12 @@ else if(d.l){L3.a=d.l;const c=deck()[at()];if(d.l!=c.id)S.miss[c.id]=Math.min(3,
 else if(b.id=='lnext'){S.at[S.deck]=at()+1;L3.k++;L3.s=L3.k>=3||at()>=deck().length?'end':'see'}
 else if(d.deck){S.deck=d.deck;S.sp=0;D=null;sel=-1;Q=null;L3=null}
 else if(d.sp){S.sp=+d.sp;D=null;sel=-1}
+else if(d.own){S.own=d.own=='1';D=null;sel=-1}
+else if(b.id=='clear'){D=fresh();sel=-1}
+else if(b.id=='turn'){D.c[sel].r=!D.c[sel].r;D.s=false}
 else if(b.id=='go'){D={q:$('#q').value,c:shuf(deck()).slice(0,SP[S.deck][S.sp][2].length).map(c=>({id:c.id,r:!!(S.rev&&c.r&&rnd(2)),h:rnd(HEN.length),o:false}))};sel=-1}
-else if(d.i){D.q=$('#q').value;sel=+d.i;D.c[sel].o=true}
-else if(b.id=='save'){S.log.unshift({d:Date.now(),k:S.deck,sp:S.sp,q:$('#q').value,c:D.c.map(x=>({id:x.id,r:x.r}))});S.log=S.log.slice(0,100);D.q=$('#q').value;D.s=true}
+else if(d.i){sel=+d.i;D.c[sel].o=true}
+else if(b.id=='save'){S.log.unshift({d:Date.now(),k:S.deck,sp:S.sp,q:$('#q').value,c:D.c.map(x=>({id:x.id,r:x.r}))});S.log=S.log.slice(0,100);D.s=true}
 else if(d.c){const c=byId(d.c);$('#one').innerHTML=`<div class="box">${c.k=='t'?`<div class="q">${face(c,0,0,1)}</div>`:''}${info(c)}${c.r?`<p><b>${t('up')}:</b> ${esc(c.r[L()])}</p>`:''}</div>`;$('#one').scrollIntoView({block:'center'});return}
 else if(b.id=='qs')quiz();
 else if(d.a){Q.a=d.a;const c=Q.q[Q.i].c;if(d.a==c.id){Q.ok++;S.miss[c.id]=Math.max(0,(S.miss[c.id]||0)-1)}else S.miss[c.id]=Math.min(3,(S.miss[c.id]||0)+1)}
@@ -304,6 +325,6 @@ else if(b.id=='qn'){Q.i++;Q.a=null}
 else if(b.id=='del'){if(b.dataset.s)S.log=[];else{b.dataset.s=1;b.textContent=t('sure');return}}
 else return;keep();show();if(d.i)$(`[data-i="${d.i}"]`).focus({preventScroll:true})});
 document.addEventListener('change',e=>{if(e.target.id=='rev'){S.rev=e.target.checked;keep()}});
-document.addEventListener('input',e=>{if(e.target.id=='find'){const v=e.target.value.toLowerCase();$$('[data-c]').forEach(b=>{const c=byId(b.dataset.c);b.hidden=!(c.n.join()+c.u.join()+c.h.join()).toLowerCase().includes(v)})}});
-if(!SP[S.deck][S.sp])S.sp=0;show();
+document.addEventListener('input',e=>{if(e.target.id=='q'&&D){D.q=e.target.value;keep()}if(e.target.id=='find'){const v=e.target.value.toLowerCase();$$('[data-c]').forEach(b=>{const c=byId(b.dataset.c);b.hidden=!(c.n.join()+c.u.join()+c.h.join()).toLowerCase().includes(v)})}});
+if(!SP[S.deck][S.sp]){S.sp=0;D=null}show();
 </script></body></html>
