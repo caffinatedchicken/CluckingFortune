@@ -13,11 +13,11 @@ button.on{background:var(--bone);color:var(--ink)}button.go{background:var(--gol
 #cards{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin:22px 0}
 .slot{width:128px;text-align:center;font-size:14px}.slot button{padding:0;width:128px;height:198px;display:block;margin-bottom:6px;overflow:hidden}
 .face{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 6px;background:var(--bone);color:var(--ink)}
-.face.rune{background:#c9bfa9}.face b{font:700 14px/1.2 Georgia,serif}.face .art{font-size:44px;line-height:1.1}.face svg{height:104px}.rev .art{transform:rotate(180deg)}
+.face.rune{background:#c9bfa9}.face b{font:700 14px/1.2 Georgia,serif}.face .art{font-size:44px;line-height:1.1}.face svg{height:104px;display:block}.face .ta{height:auto;width:114px;border-radius:4px}.face .ta path{stroke-linejoin:round;stroke-linecap:round}.face.tar{padding:6px}.face.big{width:236px!important;height:348px!important;padding:10px;border-radius:12px}.face.big .ta{width:216px}.face.big b{font-size:19px}.rev .art{transform:rotate(180deg)}
 .back{width:100%;height:100%;display:grid;place-items:center;font:700 34px Georgia,serif;color:var(--gold);background:repeating-linear-gradient(45deg,#2a4238 0 8px,#243a31 8px 16px)}
 .slot button.sel,.q button.sel{outline:3px solid var(--gold)}
 .box{border-top:1px solid var(--line);padding:16px 0}.say{font-size:20px;margin:.3em 0}.hen{font-family:Georgia,serif;font-style:italic;color:var(--gold)}
-svg path{fill:none;stroke:var(--red);stroke-width:7;stroke-linejoin:round;stroke-linecap:round}
+.rune svg path{fill:none;stroke:var(--red);stroke-width:7;stroke-linejoin:round;stroke-linecap:round}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:10px}.grid button{height:180px;padding:0;overflow:hidden}
 .read{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--gold);padding:10px 0}.read p{margin:.3em 0}
 details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font:700 20px Georgia,serif}details p{max-width:66ch}
@@ -130,15 +130,15 @@ Laguz|L|Vand|Water|Lad det flyde. Følg fornemmelsen.|Let it flow. Follow the fe
 Ingwaz|Ng|Guden Ing (Frej)|The god Ing (Freyr)|Et frø, der samler kræfter.|A seed gathering strength.|||Et frø.|A seed.|M30 22L52 50L30 78L8 50Z
 Dagaz|D|Dag|Day|Daggry. Noget vender.|Dawn. Something turns.|||Dansk: dag. Nat og dag mødes på midten.|English: day. Night and day meet in the middle.|M10 14V86L50 14V86L10 14
 Othala|O|Arv, hjem|Inheritance, home|Rødder og det, du har med dig.|Roots and what you carry with you.|Du må gerne lægge noget af arven fra dig.|You may put some of it down.|Dansk: odel. Et hus på to ben.|A house on two legs.|M12 92L46 40L30 14L14 40L48 92`;
-const MH=`En rygsæk og ingen plan.|A backpack and no plan.
+const MH=`En bylt på en pind og ingen plan.|A bundle on a stick and no plan.
 Tryllestaven er allerede i hånden.|The wand is already in your hand.
 Månen siger ikke noget, men den ved det.|The moon says nothing, but it knows.
 Korn gror ikke hurtigere, fordi man råber.|Grain won't grow faster if you shout.
 En borg: tryg indeni, stiv udenpå.|A castle: safe inside, stiff outside.
 Nøglen får du af en, der har været der før.|The key comes from someone who has been there.
 To hjerter, ét valg.|Two hearts, one choice.
-Hesten har kræfterne. Du har tømmerne.|The horse has the power. You have the reins.
-Man klapper løven, man bokser den ikke.|You pet the lion, you don't box it.
+Kyllingerne trækker. Du har tømmerne.|The chicks pull. You have the reins.
+Man klapper ræven, man bokser den ikke.|You pet the fox, you don't box it.
 En lygte lyser kun til næste skridt.|A lantern only lights the next step.
 Et pariserhjul: oppe, nede, oppe igen.|A Ferris wheel: up, down, up again.
 Vægten er ligeglad med undskyldninger.|The scales don't care about excuses.
@@ -149,7 +149,7 @@ Kæden er løs. Prøv at trække i den.|The chain is loose. Give it a tug.
 Lynet rammer det, der var bygget skævt.|Lightning hits what was built crooked.
 Efter tårnet kan man se stjernerne.|After the tower, you can see the stars.
 I måneskin ligner en busk en bjørn.|By moonlight a bush looks like a bear.
-Solen skal ikke forklares.|The sun needs no explaining.
+Solen er et spejlæg. Så er dagen reddet.|The sun is a fried egg. Day saved.
 Hornet er et vækkeur.|The horn is an alarm clock.
 Hele kloden rundt og hjem igen.|Round the whole globe and home again.`.split('\n').map(x=>x.split('|'));
 const L=()=>S.lang=='da'?0:1;
@@ -187,8 +187,74 @@ const rnd=n=>{const a=new Uint32Array(1),m=2**32-2**32%n;do crypto.getRandomValu
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
-const art=c=>c.k=='r'?`<svg viewBox="0 0 60 100" aria-hidden="true"><path d="${c.path}"/></svg>`:c.art;
-const face=(c,rv,hide)=>`<span class="face ${c.k=='r'?'rune':''} ${rv?'rev':''}"><b>${hide?'&nbsp;':c.top}</b><span class="art">${art(c)}</span><b>${hide?'&nbsp;':esc(c.n[L()])}</b></span>`;
+// ---- Hen tarot art: one hen, 78 bad decisions. Original drawings, all SVG code. viewBox 0 0 120 130
+const A=(()=>{
+const I='#2a211a',B='#f7efdc',R='#b8412c',G='#e0a63a',N='#263b52',E='#6f8f5a',K='#8fb3bd',O='#d9835a',V='#6b4a63';
+const p=(d,f='none',w=2,s=I)=>`<path d="${d}" fill="${f||'none'}" stroke="${s}" stroke-width="${w}"/>`;
+const c=(x,y,r,f=B,w=2)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${I}" stroke-width="${w}"/>`;
+const e=(x,y,a,b,f=B,w=2)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" stroke="${I}" stroke-width="${w}"/>`;
+const b=(x,y,w,h,f,s=2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="${I}" stroke-width="${s}"/>`;
+const g=(x,y,s,h,r=0,fl=1)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s*fl} ${s})">${h}</g>`;
+const bg=(f,gr)=>`<rect width="120" height="130" fill="${f}"/>`+(gr?p('M-3 104Q40 96 70 102T123 100V133H-3Z',gr):'');
+const star=(x,y,r,f=G)=>{let d='';for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.45:r;d+=(i?'L':'M')+(x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}return p(d+'Z',f,1.5)};
+const eye={h:c(19,-21,2,I,0)+c(19.7,-21.7,.7,B,0),z:p('M16 -21q3 3 6 0'),s:c(19,-20,2,I,0)+p('M15 -26l7 2')+p('M19 -16q-3 5 0 6q3 -1 0 -6',K,1),a:c(19,-20,2,I,0)+p('M15 -26l8 4',0,2.5),p:c(19,-21,4.2,B,1.5)+c(20,-21,1.4,I,0)};
+// the hen herself, facing right, feet at y=30
+const hen=(o={})=>{const f=o.f||B,m=o.m||'h';return (o.back||'')+
+(o.sit?'':p('M-5 19V30M-9 30H1M5 19V30M1 30H11','none',2.5,o.leg||G))+
+(o.cock?p('M-14 0Q-44 4 -40 -18Q-36 -8 -30 -10Q-42 -20 -32 -32Q-30 -18 -22 -16Q-28 -28 -18 -34Q-18 -16 -6 -4Z',o.tail||N):'')+
+(o.wings?p('M-8 0Q-40 -8 -38 -40Q-26 -34 -22 -26Q-20 -36 -14 -38Q-6 -18 2 -4Z',G):'')+
+p('M-30 -20Q-20 -14 -14 -6Q-4 -2 4 -10Q6 -30 16 -30Q26 -30 25 -18Q24 -8 22 2Q18 20 -2 20Q-24 18 -26 0Q-26 -12 -30 -20Z',f)+
+(o.nocomb?'':p(o.cock?'M7 -27Q3 -41 11 -37Q13 -47 18 -38Q25 -44 24 -28Z':'M9 -28Q8 -38 13 -35Q15 -42 19 -35Q24 -38 23 -28Z',R))+
+p(o.open?'M25 -23L35 -25L27 -18L34 -12L24 -15Z':'M25 -22L34 -18L25 -15Z',G)+p('M23 -14Q21 -4 25 -4Q29 -4 26 -14Z',R)+eye[m]+
+p('M-14 2Q0 -6 8 4Q2 16 -8 12Q-12 8 -14 2Z',o.w||f)+(o.top||'')};
+const chick=(o={})=>p('M-3 13V19M4 13V19','none',2.5,O)+c(0,3,12,o.f||G)+c(5,-9,8,o.f||G)+p('M12 -11L18 -8L12 -6Z',O)+(o.m=='z'?p('M5 -10q2.500 2.500 5 0'):o.m=='s'?c(8,-10,1.5,I,0)+p('M8 -7q-2 4 0 5q2 -1 0 -5',K,1):o.m=='p'?c(8,-11,3.4,B,1.5)+c(8.500,-11,1,I,0):o.m=='a'?c(8,-9,1.5,I,0)+p('M4 -14l7 3'):c(8,-10,1.6,I,0))+p('M-7 2Q0 -2 3 5Q-4 10 -7 2Z',o.f||G,1.5)+(o.top||'');
+const crown=p('M6 -30L4 -45L11 -38L16 -48L20 -38L27 -45L25 -30Z',G);
+const egg=(x,y,s=1,f=B,r=0)=>g(x,y,s,p('M0 -10Q8 -4 8 3A8 8 0 0 1 -8 3Q-8 -4 0 -10Z',f),r);
+const S=[ // suits, about 14 wide, 26 high, centred
+p('M-1.500 13L-1 -8H2L1.500 13Z',O,1.5)+p('M.5 -14Q7 -7 .5 -5Q-6 -7 .5 -14Z',G,1.5)+p('M1 2Q8 0 8 -5Q2 -4 1 2Z',E,1.5),
+p('M-1.500 4H1.500V9H5V12H-5V9H-1.500Z',K,1.5)+p('M0 -13Q6 -8 6 -2H-6Q-6 -8 0 -13Z',B,1.5)+p('M-8 -4H8Q7 5 0 5T-8 -4Z',K,1.5),
+p('M-2 5V-10L0 -14L2 -10V5Z',B,1.5)+p('M-6 5H6V7.500H-6Z',G,1.5)+p('M-1.500 7.500H1.500V13H-1.500Z',R,1.5),
+c(0,0,8.500,G,1.5)+p('M0 5V-5M0 1L-4.500 -4M0 1L4.500 -4','none',1.7)];
+const sky=[ '#f0c98c','#b9d3d4','#c9c5d0','#c3cd9f'], soil=[O,'#6f9cab','#8b8795',E];
+const moods=['hhhhahapsz','hhhzshpshh','hzszasapps','hphashzhhh'];
+const P={1:[[60,40]],2:[[40,40],[80,40]],3:[[60,24],[36,54],[84,54]],4:[[40,24],[80,24],[40,56],[80,56]],5:[[36,22],[84,22],[60,40],[36,58],[84,58]],6:[[30,24],[60,24],[90,24],[30,56],[60,56],[90,56]],7:[[24,24],[48,24],[72,24],[96,24],[34,56],[60,56],[86,56]],8:[[24,24],[48,24],[72,24],[96,24],[24,56],[48,56],[72,56],[96,56]],9:[[18,24],[39,24],[60,24],[81,24],[102,24],[24,56],[48,56],[72,56],[96,56]],10:[[18,24],[39,24],[60,24],[81,24],[102,24],[18,56],[39,56],[60,56],[81,56],[102,56]]};
+const minor=(s,i)=>{const n=i+1;let h=bg(sky[s],soil[s]);
+if(i<10){h+=P[n].map(q=>g(q[0],q[1],n==1?2.3:n<4?1.5:n<7?1.25:1.08,S[s])).join('');return h+g(60,100,n==1?.95:1.1,chick({m:moods[s][i]}))}
+const it=(x,y,k)=>g(x,y,k,S[s]);
+if(i==10)return h+it(88,52,2)+g(46,82,1.7,chick({top:p('M-4 -14Q4 -24 13 -14Z',[R,N,V,E][s],1.5)+p('M-2 -16Q-14 -26 -16 -14Q-10 -18 -2 -16',B,1.5)}));
+if(i==11)return h+it(103,40,1.6)+g(50,84,1.25,hen({f:[O,K,'#a9a4b5',E][s],m:'p',open:1}))+g(42,46,.85,hen({sit:1,m:'a',nocomb:1,top:p('M5 -20Q4 -36 16 -36Q27 -36 26 -26H12V-18Z','#b9bcc0')+p('M14 -36Q6 -50 -4 -38Q6 -40 14 -36',R)}));
+if(i==12)return h+it(105,56,1.6)+g(46,74,1.2,hen({sit:1,top:crown}))+p('M12 98Q50 88 92 98L84 114H20Z',G)+p('M18 102L40 112M36 97L60 113M60 96L80 111M84 100L62 113','none',1.5);
+return h+b(16,26,58,84,[R,N,V,'#4f6b43'][s])+c(16,26,5,G)+c(74,26,5,G)+it(107,56,1.5)+g(48,78,1.15,hen({cock:1,f:B,tail:[O,K,'#a9a4b5',E][s],top:crown}))};
+const wheat=(x,y)=>p(`M${x} ${y}V${y-34}`,0,2)+[0,8,16].map(k=>e(x-4,y-32+k,2.5,5,G,1)+e(x+4,y-32+k,2.5,5,G,1)).join('');
+const moon=(x,y,r)=>p(`M${x} ${y-r}A${r} ${r} 0 1 0 ${x+r} ${y+r*.3}A${r*.8} ${r*.8} 0 0 1 ${x} ${y-r}Z`,G);
+const major=[
+()=>bg('#f0d79a')+c(94,24,12,G)+p('M-3 92L58 88L66 98L60 133H-3Z',E)+g(48,60,1,hen({m:'z',back:p('M-22 14L14 -40',0,3)+c(-24,14,9,R)}),-8)+p('M98 104l4 3l4 -3M84 118l4 3l4 -3')+egg(18,84,.8),
+()=>bg('#e8b25e',R)+p('M44 18C52 6 60 30 70 18S88 8 82 20S66 12 60 20S42 30 44 18Z','none',4,'#c77b6a')+g(46,68,1.1,hen({top:p('M24 2L42 -30',0,3)+star(43,-33,6)}))+b(66,84,50,6,O)+p('M71 90V118M111 90V118',0,3)+g(73,71,.9,S[0])+g(86,72,.9,S[1])+g(98,71,.9,S[2])+g(109,76,.75,S[3]),
+()=>bg(N,'#41597a')+b(8,20,16,90,I)+b(96,20,16,90,B)+p('M24 30Q60 50 96 30V24H24Z',V)+g(56,76,1.3,hen({m:'z',f:'#c8d6e0',top:moon(14,-42,8)}))+star(40,52,3)+star(82,56,3),
+()=>bg('#cfd694',E)+wheat(12,108)+wheat(24,112)+wheat(108,108)+wheat(97,112)+g(56,70,1.4,hen({sit:1,top:crown}))+[36,50,64,78].map(x=>egg(x,98,1)).join('')+p('M18 100Q58 114 98 100L90 120H26Z',G)+p('M26 106L46 118M50 108L72 118M88 106L70 119',0,1.5),
+()=>bg('#e0a063',O)+p('M4 60V34H14V42H24V34H34V42H44V34H54V42H66V34H76V42H86V34H96V42H106V34H116V104H4Z','#a8a196')+b(30,48,56,62,R)+g(60,78,1.15,hen({cock:1,m:'a',tail:I,top:crown})),
+()=>bg('#d9c7d6',V)+g(54,68,1.05,hen({top:p('M7 -28Q8 -50 16 -56Q25 -50 25 -28Z',B)+p('M16 -50V-34M11 -43H21',0,2,R)}))+p('M104 40V68M104 60H112M104 67H110',0,3.5,G)+c(104,34,6,'none',3)+g(32,102,.9,chick())+g(88,102,.9,chick(),0,-1),
+()=>bg('#f2c4ad',E)+c(60,20,13,G)+p('M60 62C36 44 48 30 60 41C72 30 84 44 60 62Z',R)+g(32,84,.95,hen({m:'z'}))+g(88,84,.95,hen({f:O,m:'z',cock:1}),0,-1),
+()=>bg('#a9c6cf',E)+star(24,18,5)+star(54,12,5)+g(38,52,1,hen({m:'a',sit:1,top:crown}))+p('M8 68H66L60 92H14Z',R)+c(24,96,10,G)+c(52,96,10,G)+c(24,96,2,I)+c(52,96,2,I)+p('M58 58Q80 66 94 90M58 62Q70 74 76 98',0,1.5)+g(82,96,.8,chick({m:'p'}))+g(104,92,.8,chick({f:I,m:'p'})),
+()=>bg('#efc77e',E)+p('M34 106Q30 74 56 72L62 54L70 64L82 63L90 53L94 72Q104 78 112 84Q104 92 92 90L92 106Z',O)+p('M112 84Q104 92 92 90Q96 82 104 80Z',B)+p('M34 104Q6 106 8 80Q22 84 38 94Z',O)+p('M8 80Q18 82 18 94Q8 92 8 80Z',B)+p('M80 74q4 3 8 0')+c(112,84,2,I)+g(40,46,.95,hen({m:'z',top:p('M4 6Q22 6 34 12Q24 20 6 14Z',B)})),
+()=>bg(N)+star(20,20,4)+star(98,16,4)+star(74,30,3)+p('M-3 133V108L44 92L80 104L123 120V133Z','#c8d6e0')+g(46,64,1.15,hen({m:'z',nocomb:1,f:'#a8a196',top:p('M-22 6Q-10 -4 2 -14Q2 -38 18 -38Q28 -34 26 -28Q14 -26 14 -8Q10 10 -8 18Z',V)}))+p('M84 40V100',0,3,O)+p('M84 42H98V48',0,2)+c(98,60,16,'#f5dc8b',0)+b(91,48,14,20,G)+star(98,58,5,B),
+()=>bg('#a9c6cf')+star(12,14,4)+star(108,14,4)+c(60,76,38,G,3)+c(60,76,28,B)+p('M60 38V114M22 76H98M33 49L87 103M87 49L33 103',0,2)+c(60,76,7,R)+egg(26,56,.9)+egg(94,56,.9,K)+egg(94,98,.9,O)+egg(26,98,.9,E)+g(60,25,.6,hen({m:'p'}))+g(60,121,.6,hen({m:'s'}),180),
+()=>bg('#d6b9ae',R)+g(28,80,.9,hen({m:'z',top:crown}))+p('M88 26V104M76 106H100',0,3.5)+p('M66 36H110',0,3)+p('M66 36L56 62H76ZM110 36L100 62H120Z',0,1.2)+p('M54 62H78Q74 72 66 72T54 62Z',G)+p('M98 62H122Q118 72 110 72T98 62Z',G)+egg(66,57,.7)+e(110,55,4,7,G,1.5)+c(88,24,4,G),
+()=>bg('#b8cfa0')+p('M-3 16Q60 8 123 18V26Q60 18 -3 26Z',O)+p('M20 22q-6 12 2 16q8 -4 -2 -16M104 22q-6 12 2 16q8 -4 -2 -16',E)+c(70,94,17,'#f5dc8b')+g(56,57,1.15,hen({m:'z'}),180,-1)+p('M56 24l3 6',0,3)+egg(24,118,.8)+p('M-3 126H123',0,2),
+()=>bg('#c9b8a0','#6b5a48')+c(98,86,12,G)+p('M86 97H123V104Q100 100 86 102Z','#6b5a48',0)+p('M20 14q8 0 8 8q-8 0 -8 -8M50 6q8 2 6 10q-8 -2 -6 -10M108 40q-8 2 -8 10q8 0 8 -10',O,1.5)+p('M92 18L78 106',0,3)+p('M92 18Q58 14 50 38Q70 26 91 28Z','#d5d8da')+g(46,72,1.15,hen({nocomb:1,leg:B,m:'h',top:p('M-24 8Q-12 -4 0 -14Q0 -38 18 -38Q28 -34 26 -28Q13 -26 14 -8Q10 12 -8 22Z',I)}))+p('M104 116V106M104 110q-8 0 -8 -7q8 0 8 7M104 108q8 0 8 -7q-8 0 -8 7',E),
+()=>bg('#cfe0dc',E)+c(60,30,14,G)+g(48,72,1.15,hen({wings:1,m:'z'}))+g(92,48,1.3,S[1],-60)+g(100,92,1.5,S[1])+p('M86 56Q100 62 100 78',0,4,'#4d8b9b'),
+()=>bg(I,R)+b(38,82,44,24,'#6b5a48')+g(58,54,1.2,hen({f:R,m:'a',nocomb:1,w:'#8c2f20',top:p('M8 -28Q-2 -36 4 -46Q8 -36 14 -31ZM20 -30Q30 -34 28 -46Q22 -38 16 -31Z',B)}))+g(20,100,.9,chick({m:'h'}))+g(100,100,.9,chick({m:'z'}),0,-1)+p('M44 94Q32 116 22 104M76 94Q88 116 98 104','none',3,'#a8a196'),
+()=>bg(N,'#41597a')+b(42,46,36,64,O)+p('M34 48L52 18L88 34L80 50Z',R)+c(60,64,6,G)+b(53,84,14,26,I)+p('M104 -2L78 22L90 24L70 44L98 20L86 18L112 -2Z',G)+p('M42 58q-8 -4 -6 -14q8 4 6 14M78 74q10 -4 8 -16q-8 6 -8 16',G)+g(22,66,.65,hen({m:'p',open:1}),-120)+g(100,82,.65,hen({m:'p',open:1}),130)+egg(98,112,.8,B,40)+egg(22,102,.8,B,-50),
+()=>bg(N,E)+star(60,24,15)+[[18,18],[38,44],[84,48],[102,20],[14,54],[108,56],[34,12]].map(q=>star(q[0],q[1],4.5,B)).join('')+p('M62 112Q90 96 123 106V133H60Z','#4d8b9b')+g(44,82,1.05,hen({m:'z'}))+g(86,78,1.2,S[1],80)+p('M98 82Q104 92 100 106',0,4,K),
+()=>bg(N,'#41597a')+c(60,34,24,'#f5dc8b')+p('M66 22q-8 8 4 14M72 30l8 4l-9 3')+p('M50 133Q74 116 58 106T62 98',0,6,'#f5dc8b')+g(28,84,.85,hen({open:1,m:'h',f:I,leg:O}),-18)+g(94,84,.85,hen({open:1,f:B}),18,-1)+p('M98 128q-4 -14 6 -14q2 -8 10 -4q10 0 9 18Z',I)+c(108,120,1.5,G,0)+c(115,120,1.5,G,0),
+()=>bg('#a9d0d8',E)+p('M60 6Q82 0 88 18Q108 26 98 44Q100 66 78 64Q62 78 48 64Q26 68 26 48Q12 32 32 22Q38 2 60 6Z',B)+c(61,38,17,G)+p('M55 36q2 -3 4 0M66 36q2 -3 4 0M56 43q6 5 12 0',0,1.8)+g(60,92,1.4,chick({m:'z'}))+[14,104].map(x=>p(`M${x} 112V88`,0,3,E)+c(x,84,9,G)+c(x,84,4,I)).join(''),
+()=>bg('#e9b48a','#6f9cab')+g(38,46,1,hen({cock:1,open:1,wings:0,tail:R}),-8)+p('M70 24L100 8V44L70 32Z',G)+[22,58,94].map((x,i)=>p(`M${x-13} 106l5 -5l5 5l5 -5l5 5l6 -4Q${x+15} 126 ${x} 126T${x-13} 106Z`,B)+'').join('')+[22,58,94].map(x=>g(x,97,.65,chick({m:'h'}))).join('')+[22,58,94].map(x=>p(`M${x-13} 106l4 -4l5 5l5 -5l5 5l7 -5Q${x+15} 126 ${x} 126T${x-13} 106Z`,B)).join(''),
+()=>bg('#b9cfe0')+e(60,65,45,56,E)+e(60,65,35,46,'#6f9cab')+p('M34 50Q42 34 54 40Q56 52 44 58ZM74 84Q88 78 88 66Q76 62 70 74ZM66 24Q80 30 78 40Q66 40 66 24Z','#c3cd9f',1.5)+g(58,68,1,hen({m:'z',wings:1}))+p('M54 6l6 6l6 -6M54 124l6 -6l6 6',R)+egg(12,16,1,R)+egg(108,16,1,G)+egg(12,116,1,E)+egg(108,116,1,K)
+];
+return id=>{const m=/^M(\d+)$/.exec(id);const h=m?major[+m[1]]():minor(+id[1],+id.split('_')[1]);return `<svg class="ta" viewBox="0 0 120 130" aria-hidden="true">${h}</svg>`}
+})();
+const art=c=>c.k=='r'?`<svg viewBox="0 0 60 100" aria-hidden="true"><path d="${c.path}"/></svg>`:A(c.id);
+const face=(c,rv,hide,big)=>`<span class="face ${c.k=='r'?'rune':'tar'} ${big&&c.k=='t'?'big':''} ${rv?'rev':''}"><b>${hide?'&nbsp;':c.top}</b><span class="art">${art(c)}</span><b>${hide?'&nbsp;':esc(c.n[L()])}</b></span>`;
 const info=(c,rv)=>`<h2>${esc(c.n[L()])}${rv?' · '+t('up'):''}</h2><p class="say">${esc((rv?c.r:c.u)[L()])}</p><p class="mut">${t('mem')}: ${esc(c.h[L()])}</p>`;
 let tab='learn',L3=null,D=null,sel=-1,Q=null;
 const deckBtns=()=>`<div class="row">${['r','t'].map(d=>`<button data-deck="${d}" aria-pressed="${S.deck==d}" class="${S.deck==d?'on':''}">${t(d)}</button>`).join('')}</div>`;
@@ -202,7 +268,7 @@ learn(){const p=deck(),n=at(),bar=`<p class="mut">${n} / ${p.length} ${w('known'
 if(!L3){if(n>=p.length)return deckBtns()+`<p class="say">${w('again')}</p><button id="over">${w('over')}</button>`;
 return deckBtns()+`<div class="q">${face(p[n],0,1)}<p>${n?w('left')+'. ':''}${w('intro')}</p><button class="go" id="lgo" style="text-align:center;font-size:21px">${w('go')}</button>${bar}</div>`}
 if(L3.s=='end'){const f=FACTS[Math.floor(Math.max(0,n-1)/3)%FACTS.length];return`<div class="q"><p class="say">${w('end')}</p><p class="hen">🐔 ${HEN[L3.h][L()]}</p><b>${w('fact')}</b><p style="margin:0">${f[L()]}</p>${n<p.length?`<button id="lgo">${w('more')}</button>`:''}${bar}</div>`}
-const c=p[n];if(L3.s=='see')return`<div class="q">${face(c)}<div>${info(c)}</div><button class="go" id="lgot" style="text-align:center">${w('got')}</button><button id="lstop" style="text-align:center">${w('stop')}</button></div>`;
+const c=p[n];if(L3.s=='see')return`<div class="q">${face(c,0,0,1)}<div>${info(c)}</div><button class="go" id="lgot" style="text-align:center">${w('got')}</button><button id="lstop" style="text-align:center">${w('stop')}</button></div>`;
 return`<div class="q"><p class="say">${esc(c.u[L()])}</p><b>${w('which')}</b><div class="row" style="justify-content:center">${L3.o.map(o=>`<button data-l="${o}" ${L3.a?'disabled':''} aria-label="${esc(byId(o).n[L()])}" class="${L3.a&&o==c.id?'sel':''}" style="padding:0;overflow:hidden">${face(byId(o),0,byId(o).k=='r'&&!L3.a)}</button>`).join('')}</div>${L3.a?`<p>${L3.a==c.id?w('yes'):w('no')+' <b>'+esc(c.n[L()])+'</b>. '+esc(c.h[L()])}</p><button class="go" id="lnext" style="text-align:center">${w('on')}</button>`:''}</div>`},
 draw(){const sp=SP[S.deck],s=sp[S.sp]||sp[0];let h=deckBtns()+`<div class="row">${sp.map((x,i)=>`<button data-sp="${i}" class="${x==s?'on':''}">${x[0][L()]}</button>`).join('')}</div><p>${s[1][L()]}</p><div class="row"><input id="q" maxlength="200" aria-label="${t('q')}" placeholder="${t('q')}" style="flex:1;min-width:200px" value="${esc(D?D.q:'')}"><label><input type="checkbox" id="rev" style="min-height:0" ${S.rev?'checked':''}> ${t('rev')}</label><button class="go" id="go">${t('go')}</button></div>`;
 if(D){h+=`<p class="mut">${t('tap')}</p><div id="cards">${D.c.map((x,i)=>{const c=byId(x.id);return`<div class="slot"><button data-i="${i}" class="${sel==i?'sel':''}" aria-label="${esc(s[2][i][L()]+(x.o?': '+c.n[L()]:''))}">${x.o?face(c,x.r):`<span class="back">${i+1}</span>`}</button>${s[2][i][L()]}</div>`}).join('')}</div>`;
@@ -231,7 +297,7 @@ else if(d.sp){S.sp=+d.sp;D=null;sel=-1}
 else if(b.id=='go'){D={q:$('#q').value,c:shuf(deck()).slice(0,SP[S.deck][S.sp][2].length).map(c=>({id:c.id,r:!!(S.rev&&c.r&&rnd(2)),h:rnd(HEN.length),o:false}))};sel=-1}
 else if(d.i){D.q=$('#q').value;sel=+d.i;D.c[sel].o=true}
 else if(b.id=='save'){S.log.unshift({d:Date.now(),k:S.deck,sp:S.sp,q:$('#q').value,c:D.c.map(x=>({id:x.id,r:x.r}))});S.log=S.log.slice(0,100);D.q=$('#q').value;D.s=true}
-else if(d.c){const c=byId(d.c);$('#one').innerHTML=`<div class="box">${info(c)}${c.r?`<p><b>${t('up')}:</b> ${esc(c.r[L()])}</p>`:''}</div>`;$('#one').scrollIntoView({block:'center'});return}
+else if(d.c){const c=byId(d.c);$('#one').innerHTML=`<div class="box">${c.k=='t'?`<div class="q">${face(c,0,0,1)}</div>`:''}${info(c)}${c.r?`<p><b>${t('up')}:</b> ${esc(c.r[L()])}</p>`:''}</div>`;$('#one').scrollIntoView({block:'center'});return}
 else if(b.id=='qs')quiz();
 else if(d.a){Q.a=d.a;const c=Q.q[Q.i].c;if(d.a==c.id){Q.ok++;S.miss[c.id]=Math.max(0,(S.miss[c.id]||0)-1)}else S.miss[c.id]=Math.min(3,(S.miss[c.id]||0)+1)}
 else if(b.id=='qn'){Q.i++;Q.a=null}

@@ -7,6 +7,7 @@ Lær runer og tarot fra nul, i små bidder. / Learn runes and tarot from zero, i
 
 - **Learn mode made for wandering attention:** three at a time, one thing on screen, one main button. It remembers where you stopped and never scolds you.
 - 24 runes (Elder Futhark) and all 78 tarot cards, in Danish and English
+- **Hen tarot:** all 78 cards drawn as chickens, in code. Original SVG art, no image files.
 - 7 ways to draw, from one card to the Celtic cross
 - One short meaning per card, optional reversed meanings
 - Short history guide that says what is old and what is modern
