@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CluckingFortune</title>
+<style>
+:root{--bg:#16241f;--p:#20332c;--line:#3c5348;--bone:#efe6d0;--ink:#2a211a;--red:#a83a27;--gold:#e0ae4a;--mut:#b3c1b6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--bone);font:17px/1.55 system-ui,"Segoe UI",sans-serif}
+main,header{max-width:860px;margin:auto;padding:16px}h1,h2,h3{font-family:Georgia,serif;line-height:1.2;margin:.2em 0 .5em}h1{font-size:27px;margin:0}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+button,select,input{font:inherit;color:var(--bone);background:var(--p);border:1px solid var(--line);border-radius:8px;padding:9px 14px;min-height:44px}
+button{cursor:pointer}button:hover{border-color:var(--gold)}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.on{background:var(--bone);color:var(--ink)}button.go{background:var(--gold);color:var(--ink);font-weight:700;border-color:var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}.mut{color:var(--mut)}
+#cards{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin:22px 0}
+.slot{width:128px;text-align:center;font-size:14px}.slot button{padding:0;width:128px;height:198px;display:block;margin-bottom:6px;overflow:hidden}
+.face{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 6px;background:var(--bone);color:var(--ink)}
+.face.rune{background:#c9bfa9}.face b{font:700 14px/1.2 Georgia,serif}.face .art{font-size:44px;line-height:1.1}.face svg{height:104px}.rev .art{transform:rotate(180deg)}
+.back{width:100%;height:100%;display:grid;place-items:center;font:700 34px Georgia,serif;color:var(--gold);background:repeating-linear-gradient(45deg,#2a4238 0 8px,#243a31 8px 16px)}
+.slot button.sel,.q button.sel{outline:3px solid var(--gold)}
+.box{border-top:1px solid var(--line);padding:16px 0}.say{font-size:20px;margin:.3em 0}.hen{font-family:Georgia,serif;font-style:italic;color:var(--gold)}
+svg path{fill:none;stroke:var(--red);stroke-width:7;stroke-linejoin:round;stroke-linecap:round}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:10px}.grid button{height:180px;padding:0;overflow:hidden}
+.read{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--gold);padding:10px 0}.read p{margin:.3em 0}
+details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font:700 20px Georgia,serif}details p{max-width:66ch}
+.q{display:grid;gap:8px;max-width:520px;margin:auto}.q .face{width:128px;height:198px;border-radius:8px;margin:auto}.q button{text-align:left}.good{background:#3b7a4c!important}.bad{background:#7a3328!important}
+</style></head><body>
+<header><h1>🐔 CluckingFortune</h1><div class="row" style="margin:0"><button id="lang"></button></div><nav class="row" id="nav" style="margin:0;width:100%"></nav></header>
+<main id="m"></main>
+<script>
+const MAJ=`🎒|Narren|The Fool|Spring ud i det. Du ved ikke alt endnu, og det er okay.|Leap in. You don't know everything yet, and that's fine.|Tænk ét skridt længere, før du hopper.|Think one step further before you jump.
+🪄|Magikeren|The Magician|Du har allerede værktøjet. Brug det.|You already have the tools. Use them.|Evner, der ligger ubrugt, eller nogen, der blærer sig.|Unused talent, or someone showing off.
+🌙|Ypperstepræstinden|The High Priestess|Vær stille og lyt til mavefornemmelsen.|Go quiet and listen to your gut.|Du overhører noget, du godt ved.|You're ignoring something you already know.
+🌾|Kejserinden|The Empress|Omsorg, vækst og noget, der gror i sit eget tempo.|Care, growth, something ripening at its own pace.|Du giver ud, men fylder ikke på.|You give, but don't refill.
+🏰|Kejseren|The Emperor|Struktur og faste rammer hjælper nu.|Structure and firm ground help now.|For meget kontrol, eller slet ingen.|Too much control, or none at all.
+🗝️|Ypperstepræsten|The Hierophant|Tradition, læring og en, der kan vise vejen.|Tradition, learning, a teacher.|Gør det på din egen måde.|Do it your own way.
+💞|De elskende|The Lovers|Et valg, der skal passe med dine værdier.|A choice that has to fit your values.|Noget trækker i to retninger.|Something pulls two ways.
+🐎|Vognen|The Chariot|Fremdrift. Hold fast i tømmerne.|Momentum. Hold the reins.|Fuld gas uden retning.|Full speed, no direction.
+🦁|Styrke|Strength|Rolig, blid styrke slår rå kraft.|Calm, gentle strength beats force.|Du er hårdere ved dig selv, end du behøver.|You're harder on yourself than needed.
+🏮|Eremitten|The Hermit|Tid alene, hvor du finder dit eget lys.|Time alone to find your own light.|Ro kan også blive til at gemme sig.|Quiet can turn into hiding.
+🎡|Lykkehjulet|Wheel of Fortune|Tingene drejer. Alt er midlertidigt.|Things turn. Nothing stays put.|Et mønster, der gentager sig.|A pattern on repeat.
+⚖️|Retfærdighed|Justice|Ærlighed, balance og følger af det, man gør.|Honesty, balance, consequences.|Noget er ikke helt fair.|Something isn't quite fair.
+🙃|Den hængte mand|The Hanged Man|Hold pause og se det på hovedet.|Pause and see it upside down.|Du venter på noget, der ikke kommer af sig selv.|Waiting for something that won't come by itself.
+🍂|Døden|Death|En afslutning, der giver plads. Handler sjældent om død.|An ending that makes room. Rarely about actual death.|Svært at give slip på det, der er færdigt.|Hard to let go of what is finished.
+🏺|Mådehold|Temperance|Bland tingene stille og roligt. Lidt af hvert.|Mix slowly. A bit of each.|For meget af det ene.|Too much of one thing.
+⛓️|Djævlen|The Devil|En vane eller binding. Kæderne sidder løsere, end du tror.|A habit or tie. The chains are looser than you think.|Du er ved at slippe fri.|You're getting loose.
+⚡|Tårnet|The Tower|Noget vakkelvornt vælter. Så kan man bygge ordentligt.|Something shaky falls. Now build it properly.|Forandring, du kan mærke, men udskyder.|A change you sense but postpone.
+⭐|Stjernen|The Star|Håb og ro efter stormen.|Hope and calm after the storm.|Håbet er der. Det er bare svagt lige nu.|Hope is there, just dim right now.
+🌕|Månen|The Moon|Tåge og drømme. Ikke alt er, som det ser ud.|Fog and dreams. Not all is as it seems.|Tågen er ved at lette.|The fog is lifting.
+☀️|Solen|The Sun|Glæde, klarhed og varme.|Joy, clarity, warmth.|Glæden er der, men bag en sky.|Joy is there, behind a cloud.
+📯|Dommen|Judgement|Gør status, og sig ja til næste kapitel.|Take stock and say yes to the next chapter.|Du dømmer dig selv for hårdt.|You judge yourself too harshly.
+🌍|Verden|The World|En cirkel lukker sig. Noget er fuldført.|A circle closes. Something is complete.|Du mangler kun det sidste stykke.|Only the last bit is missing.`;
+const NUM=[['Es','Ace'],['To','Two'],['Tre','Three'],['Fire','Four'],['Fem','Five'],['Seks','Six'],['Syv','Seven'],['Otte','Eight'],['Ni','Nine'],['Ti','Ten'],['Knægt','Page'],['Ridder','Knight'],['Dronning','Queen'],['Konge','King']];
+const SUITS=[['🔥','Stave','Wands',`En gnist. Begynd på noget.|A spark. Start something.|Ideen er der, men gnisten driller.|The idea is there, the spark won't catch.
+Du kigger ud og planlægger.|Looking out, making plans.|Du bliver i det trygge.|Staying where it's safe.
+Det, du satte i gang, er på vej.|What you launched is on its way.|Forsinkelser. Det kommer.|Delays. It's coming.
+Fest, hjem og en milepæl.|Celebration, home, a milestone.|En stille sejr tæller også.|A quiet win counts too.
+Kaos, hvor alle vil bestemme.|Chaos, everyone wants to lead.|Du går uden om en kamp.|Sidestepping a fight.
+Anerkendelse for det, du har lavet.|Recognition for your work.|Klap dig selv på skulderen.|Pat your own back.
+Hold stand. Du står bedre, end du tror.|Hold your ground. You're better placed than you think.|Du er træt af at forsvare dig.|Tired of defending yourself.
+Pludselig går det stærkt.|Suddenly it all moves fast.|For meget på én gang.|Too much at once.
+Slidt, men stadig stående.|Worn, but still standing.|Du må gerne hvile.|You're allowed to rest.
+Du bærer for meget.|You're carrying too much.|Læg noget fra dig.|Put something down.
+Nysgerrig og fuld af idéer.|Curious and full of ideas.|Mange starter, få slutninger.|Many starts, few endings.
+Afsted! Tænk bagefter.|Go! Think later.|Sæt farten lidt ned.|Slow down a little.
+Varm, modig og sig selv.|Warm, bold, herself.|Selvtilliden vakler lidt.|Confidence wobbles a bit.
+En vision og modet til at følge den.|A vision and the nerve to follow it.|Visionen er blevet til kommandoer.|The vision has turned into orders.`],
+['💧','Bægre','Cups',`En ny følelse. Hjertet åbner sig.|A new feeling. The heart opens.|Følelser, der bliver holdt inde.|Feelings kept in.
+To, der mødes i øjenhøjde.|Two meeting as equals.|Lidt ude af takt.|A bit out of step.
+Venskab og noget at fejre.|Friendship, something to celebrate.|For meget støj. Tid alene hjælper.|Too much noise. Time alone helps.
+Alt keder dig. Se op, der er et tilbud.|Bored by it all. Look up, something's offered.|Du vågner igen.|Waking up again.
+Sorg over det spildte. To bægre står endnu.|Grief over what spilled. Two cups still stand.|Du vender dig mod det, der er tilbage.|Turning to what remains.
+Barndom og gode minder.|Childhood and good memories.|Fortiden bliver lidt for lyserød.|The past looks a bit too rosy.
+Mange drømme. Vælg én.|Many dreams. Pick one.|Du kan se, hvad der er ægte.|You can see what's real.
+Du går fra noget, der ikke er nok.|Walking away from what isn't enough.|I tvivl om at gå eller blive.|Unsure whether to go or stay.
+Ønskekortet. Nyd det.|The wish card. Enjoy it.|Fik du det, du faktisk ville have?|Did you get what you truly wanted?
+Fred og varme derhjemme.|Peace and warmth at home.|Virkeligheden ligner ikke postkortet.|Reality doesn't match the postcard.
+En sød, uventet besked.|A sweet, unexpected message.|Føler meget, siger lidt.|Feels much, says little.
+Romantikeren med en invitation.|The romantic with an invitation.|Flotte ord, lidt handling.|Fine words, little action.
+Omsorg og indlevelse.|Care and empathy.|Pas også på dig selv.|Look after yourself too.
+Rolig midt i følelserne.|Calm amid the feelings.|Følelser under låget.|Feelings under a lid.`],
+['🗡️','Sværd','Swords',`En klar tanke skærer igennem.|A clear thought cuts through.|Tankerne er mudrede. Vent lidt.|Muddled thoughts. Wait a bit.
+Et valg, du ikke vil se på.|A choice you won't look at.|Bindet er ved at falde af.|The blindfold is slipping.
+Det gør ondt, og det må det gerne.|It hurts, and it's allowed to.|Det heler, langsomt.|It heals, slowly.
+Hvil. Det er en ordre fra kortet.|Rest. The card insists.|Rastløs, selv når du hviler.|Restless even at rest.
+At vinde kan koste for meget.|Winning can cost too much.|Klar til at slutte fred.|Ready to make peace.
+På vej mod roligere vand.|Heading for calmer water.|Svært at komme væk fra det gamle.|Hard to leave the old behind.
+Snuhed. Er alle ærlige?|Cunning. Is everyone honest?|Sandheden kommer frem.|The truth comes out.
+Du føler dig fanget, men knuderne er løse.|You feel trapped, but the knots are loose.|Du finder vej ud.|Finding the way out.
+Tanker klokken tre om natten.|Three-in-the-morning thoughts.|Det ser mindre ud i dagslys.|It's smaller by daylight.
+Bunden. Herfra bliver det morgen.|Rock bottom. Dawn comes next.|Du rejser dig igen.|Getting up again.
+Skarp og nysgerrig. Spørger om alt.|Sharp, curious, asks everything.|Snak uden handling.|Talk without action.
+Lige på og hårdt.|Straight in, no brakes.|Tænk, før du skyder.|Aim before you fire.
+Ærlig og klar i hovedet.|Honest and clear-headed.|Lidt kølig lige nu.|A little cold right now.
+Fornuft og fair regler.|Reason and fair rules.|Kloge ord brugt som våben.|Clever words used as weapons.`],
+['🪙','Mønter','Pentacles',`Et konkret frø. Noget, der kan gro.|A solid seed. Something that can grow.|En chance, der glider lidt væk.|A chance slipping a bit.
+Du jonglerer, og det går endda.|Juggling, and coping.|Én bold for meget.|One ball too many.
+Godt håndværk, gerne sammen.|Good craft, shared.|Ikke helt samme plan.|Not quite the same plan.
+Du holder godt fast på dit.|Holding on tight.|Løsn grebet lidt.|Loosen your grip.
+En kold tid, men der er lys i vinduet.|A cold spell, but there's light in the window.|Det værste er ved at vende.|The worst is turning.
+At give og at tage imod.|Giving and receiving.|Er der snore i gaven?|Any strings attached?
+Tålmodighed. Se, hvad der allerede gror.|Patience. See what already grows.|Utålmodig ved bedet.|Impatient at the garden bed.
+Øv dig, lidt hver gang.|Practise, a little each time.|Perfektionisme eller kedsomhed.|Perfectionism or boredom.
+Nyd det, du selv har skabt.|Enjoy what you built yourself.|Du er mere værd end det, du laver.|You're worth more than your output.
+Tryghed, der holder længe.|Security that lasts.|Kig på fundamentet.|Check the foundations.
+Eleven, der lærer noget nyt.|The student learning something new.|Drømmen mangler første skridt.|The dream lacks a first step.
+Langsom, stabil og kommer altid frem.|Slow, steady, always arrives.|Kørt fast i rutinen.|Stuck in routine.
+Jordnær og god til at skabe tryghed.|Down to earth, makes things safe.|Alle andre først, dig til sidst.|Everyone else first, you last.
+Stabil og god til det praktiske.|Steady and practical.|Ting fylder for meget.|Stuff takes up too much room.`]];
+// name | sound | nature | da | en | da rev | en rev | hook da | hook en | path   (empty rev = looks the same upside down)
+const RUN=`Fehu|F|Kvæg, rigdom|Cattle, wealth|Rigdom i bevægelse. Del den.|Moving wealth. Share it.|Noget siver ud. Hold øje.|Something leaks away. Watch it.|Dansk: fæ. To horn på en ko.|English: fee. Two cow horns.|M18 8V92M18 60L46 36M18 38L46 14
+Uruz|U|Urokse|Aurochs|Rå kraft og sejhed.|Raw power and stamina.|Kræfterne er brugt. Lad op.|Energy spent. Recharge.|En okse, der står og kigger ned.|An ox looking down.|M14 92V10L46 36V92
+Thurisaz|Th|Jætte, torn|Giant, thorn|Pas på tornen. Tænk, før du rører.|Mind the thorn. Think before touching.|Du stikker måske dig selv.|You may be pricking yourself.|Den ligner en torn på en gren.|Looks like a thorn on a stem.|M18 8V92M18 28L44 50L18 72
+Ansuz|A|En gud (as)|A god|Ord, råd og inspiration. Lyt.|Words, advice, inspiration. Listen.|Misforståelser. Spørg igen.|Crossed wires. Ask again.|A for as, som Odin.|A for Æsir, like Odin.|M18 8V92M18 10L44 32M18 34L44 56
+Raido|R|Ridt, rejse|Ride, journey|På vej. Rytmen er vigtigere end farten.|On the move. Rhythm beats speed.|Punkteret. Tag en anden rute.|Flat tyre. Take another route.|Dansk: ride. Ligner et R.|English: ride. Looks like an R.|M18 92V8L42 28L18 48L44 92
+Kenaz|K|Fakkel|Torch|Lys på sagen. Du forstår noget.|Light on the matter. You get it.|Lyset er gået. Det kan tændes igen.|The light's out. It can be relit.|En lyskegle fra en lygte.|A beam from a lamp.|M42 20L16 50L42 80
+Gebo|G|Gave|Gift|En gave, der går begge veje.|A gift that goes both ways.|||Dansk: gave. Et X som et kys.|English: give. An X, like a kiss.|M12 16L48 84M48 16L12 84
+Wunjo|W|Glæde|Joy|Glæde. Tag den ind.|Joy. Take it in.|Glæden er forsinket.|Joy is delayed.|Et lille flag, der er hejst.|A little flag, raised.|M18 92V8L42 28L18 48
+Hagalaz|H|Hagl|Hail|En byge, du ikke styrer. Søg læ.|A shower you don't control. Take cover.|||Dansk: hagl. Ligner næsten et H.|English: hail. Nearly an H.|M14 8V92M46 8V92M14 40L46 60
+Nauthiz|N|Nød|Need|Hvad har du egentlig brug for?|What do you really need?|||Dansk: nød. To pinde, der gnides til ild.|English: need. Two sticks rubbed for fire.|M30 8V92M14 38L46 62
+Isa|I|Is|Ice|Stilstand. Vent, til det tør.|Standstill. Wait for the thaw.|||En istap.|An icicle.|M30 8V92
+Jera|J|År, høst|Year, harvest|Det modner, når det er tid.|It ripens in its own time.|||To halvår, der drejer om hinanden.|Two half-years turning.|M28 18L12 38L28 58M32 42L48 62L32 82
+Eihwaz|Ï|Takstræ|Yew|Sej og udholdende.|Tough and enduring.|||En stamme med gren og rod.|A trunk with branch and root.|M30 8V92M30 8L46 26M30 92L14 74
+Perthro|P|Ukendt, måske spil|Unknown, maybe a game|Det skjulte. Terningerne ruller.|The hidden. The dice are rolling.|En hemmelighed, der larmer.|A noisy secret.|Et raflebæger på siden.|A dice cup on its side.|M16 8V92M16 8L32 28L46 10M16 92L32 72L46 90
+Algiz|Z|Elg (usikkert)|Elk (uncertain)|Beskyttelse. Hold dine grænser.|Protection. Keep your boundaries.|Paraderne er nede.|Your guard is down.|Et gevir eller løftede arme.|Antlers, or raised arms.|M30 8V92M30 46L10 14M30 46L50 14
+Sowilo|S|Sol|Sun|Sol, energi og medvind.|Sun, energy, tailwind.|||En solstråle, der zigzagger.|A zigzagging sunbeam.|M42 8L18 36L42 64L18 92
+Tiwaz|T|Guden Tyr|The god Tyr|Mod og retfærdighed. Gør det rigtige.|Courage and justice. Do right.|Du kæmper måske den forkerte kamp.|Maybe the wrong battle.|Tirsdag er Tyrs dag. En pil opad.|Tuesday is Tyr's day. An arrow up.|M30 8V92M30 8L10 32M30 8L50 32
+Berkana|B|Birk|Birch|Ny vækst. Vær god ved den.|New growth. Be kind to it.|Noget gror langsomt. Det er okay.|Slow growth. That's okay.|Dansk: birk. Ligner et B.|English: birch. Looks like a B.|M16 8V92M16 8L42 29L16 50L42 71L16 92
+Ehwaz|E|Hest|Horse|Makkerskab og tillid.|Partnership and trust.|I går i hver sin retning.|Pulling different ways.|En hesteryg set fra siden.|A horse's back from the side.|M12 92V10L30 34L48 10V92
+Mannaz|M|Menneske|Human|Dig og de andre. Det er menneskeligt.|You and others. It's only human.|Du er for streng ved dig selv.|Too strict with yourself.|To mennesker, arm i arm.|Two people, arm in arm.|M12 92V8L48 44M48 92V8L12 44
+Laguz|L|Vand|Water|Lad det flyde. Følg fornemmelsen.|Let it flow. Follow the feeling.|Du svømmer mod strømmen.|Swimming against the current.|En bølge, der knækker.|A breaking wave.|M22 92V8L44 32
+Ingwaz|Ng|Guden Ing (Frej)|The god Ing (Freyr)|Et frø, der samler kræfter.|A seed gathering strength.|||Et frø.|A seed.|M30 22L52 50L30 78L8 50Z
+Dagaz|D|Dag|Day|Daggry. Noget vender.|Dawn. Something turns.|||Dansk: dag. Nat og dag mødes på midten.|English: day. Night and day meet in the middle.|M10 14V86L50 14V86L10 14
+Othala|O|Arv, hjem|Inheritance, home|Rødder og det, du har med dig.|Roots and what you carry with you.|Du må gerne lægge noget af arven fra dig.|You may put some of it down.|Dansk: odel. Et hus på to ben.|A house on two legs.|M12 92L46 40L30 14L14 40L48 92`;
+const MH=`En rygsæk og ingen plan.|A backpack and no plan.
+Tryllestaven er allerede i hånden.|The wand is already in your hand.
+Månen siger ikke noget, men den ved det.|The moon says nothing, but it knows.
+Korn gror ikke hurtigere, fordi man råber.|Grain won't grow faster if you shout.
+En borg: tryg indeni, stiv udenpå.|A castle: safe inside, stiff outside.
+Nøglen får du af en, der har været der før.|The key comes from someone who has been there.
+To hjerter, ét valg.|Two hearts, one choice.
+Hesten har kræfterne. Du har tømmerne.|The horse has the power. You have the reins.
+Man klapper løven, man bokser den ikke.|You pet the lion, you don't box it.
+En lygte lyser kun til næste skridt.|A lantern only lights the next step.
+Et pariserhjul: oppe, nede, oppe igen.|A Ferris wheel: up, down, up again.
+Vægten er ligeglad med undskyldninger.|The scales don't care about excuses.
+Hæng på hovedet, og alt ser anderledes ud.|Hang upside down and it all looks different.
+Bladet falder, træet lever.|The leaf falls, the tree lives.
+Bland vand i, til det smager rigtigt.|Add water until it tastes right.
+Kæden er løs. Prøv at trække i den.|The chain is loose. Give it a tug.
+Lynet rammer det, der var bygget skævt.|Lightning hits what was built crooked.
+Efter tårnet kan man se stjernerne.|After the tower, you can see the stars.
+I måneskin ligner en busk en bjørn.|By moonlight a bush looks like a bear.
+Solen skal ikke forklares.|The sun needs no explaining.
+Hornet er et vækkeur.|The horn is an alarm clock.
+Hele kloden rundt og hjem igen.|Round the whole globe and home again.`.split('\n').map(x=>x.split('|'));
+const L=()=>S.lang=='da'?0:1;
+const tarot=[],runes=[];
+MAJ.split('\n').forEach((r,i)=>{const a=r.split('|');tarot.push({id:'M'+i,k:'t',top:String(i),art:a[0],n:[a[1],a[2]],u:[a[3],a[4]],r:[a[5],a[6]],h:MH[i]})});
+const SH=[['Ild: energi og lyst','Fire: energy and drive'],['Vand: følelser','Water: feelings'],['Luft: tanker og ord','Air: thoughts and words'],['Jord: hjem, krop og penge','Earth: home, body, money']];
+SUITS.forEach((s,j)=>s[3].split('\n').forEach((r,i)=>{const a=r.split('|');tarot.push({id:'s'+j+'_'+i,k:'t',top:i<10?(i?String(i+1):'A'):'♛',art:s[0],n:[s[1]+' '+NUM[i][0],NUM[i][1]+' of '+s[2]],u:[a[0],a[1]],r:[a[2],a[3]],h:SH[j]})}));
+SUITS.forEach((s,j)=>tarot.filter(c=>c.id.startsWith('s'+j)).forEach((c,i)=>c.n[0]=NUM[i][0]+' i '+s[1]));
+RUN.split('\n').forEach((r,i)=>{const a=r.split('|');runes.push({id:'R'+i,k:'r',top:a[1],path:a[10],n:[a[0]+' · '+a[2],a[0]+' · '+a[3]],u:[a[4],a[5]],r:a[6]?[a[6],a[7]]:null,h:[a[8],a[9]]})});
+const deck=()=>S.deck=='r'?runes:tarot, byId=id=>[...tarot,...runes].find(c=>c.id==id);
+const SP={t:[
+[['Ét kort','One card'],['Start her. Ét spørgsmål, ét kort.','Start here. One question, one card.'],[['Dit kort','Your card']]],
+[['Før, nu, på vej','Past, now, next'],['Klassikeren. Læs den som en lille historie.','The classic. Read it as a short story.'],[['Før','Past'],['Nu','Now'],['På vej','Next']]],
+[['Knuden','The knot'],['Til når noget driller.','For when something is stuck.'],[['Situationen','Situation'],['Det, der spænder ben','Obstacle'],['Et råd','Advice']]],
+[['Keltisk kors','Celtic cross'],['Ti kort. Bossfighten. Tag ét kort ad gangen.','Ten cards. The boss fight. Take them one by one.'],[['Kernen','The heart'],['Krydser dig','Crosses you'],['Grundlaget','Foundation'],['Bag dig','Behind you'],['Det, du sigter efter','Your aim'],['Lige foran','Just ahead'],['Dig selv','Yourself'],['Omgivelser','Surroundings'],['Håb og frygt','Hopes and fears'],['Hvor det peger hen','Where it points']]]],
+r:[
+[['Én rune','One rune'],['Tag én op af posen. Start her.','Pull one from the bag. Start here.'],[['Din rune','Your rune']]],
+[['De tre norner','The three Norns'],['Opkaldt efter Urd, Verdandi og Skuld. Selve lægningen er moderne.','Named after Urd, Verdandi and Skuld. The spread itself is modern.'],[['Urd: det, der var','Urd: what was'],['Verdandi: det, der bliver til','Verdandi: what is becoming'],['Skuld: det, der skal komme','Skuld: what shall be']]],
+[['Runekorset','Rune cross'],['Fem runer til en større ting.','Five runes for a bigger matter.'],[['Dig nu','You now'],['Bag dig','Behind you'],['Foran dig','Ahead'],['Det, der hjælper','What helps'],['Det, der driller','What hinders']]]]};
+const HEN=[['Hønen nikker klogt. Den så et korn.','The hen nods wisely. She saw a grain.'],['Hønen siger, at det betyder regn. Det siger den hver gang.','The hen says it means rain. She always does.'],['Hønen er enig, men har glemt i hvad.','The hen agrees, but forgot with what.'],['Hønen vil gerne se kortet igen. Det smagte godt.','The hen would like that one back. It tasted good.'],['Stort varsel, siger hønen. Eller en regnorm.','A great omen, says the hen. Or a worm.'],['Hønen kræver betaling i majs.','The hen requires payment in corn.'],['BAWK. Hønen uddyber ikke.','BAWK. The hen will not elaborate.']];
+const GUIDE=[
+[['Kom i gang på ét minut','Start in one minute'],['Vælg runer eller tarot. Tænk på et spørgsmål. Træk ét kort, og læs den ene sætning. Færdig.|Åbne spørgsmål virker bedst. "Hvad skal jeg være opmærksom på?" giver mere end "bliver jeg rig?".|Kortene kender ikke fremtiden. De giver dig et billede at tænke ud fra, og det er tit nok til at få øje på noget.','Pick runes or tarot. Think of a question. Draw one and read the one sentence. Done.|Open questions work best. "What should I notice?" beats "will I be rich?".|The cards do not know the future. They give you an image to think with, and that is often enough to spot something.']],
+[['Runernes historie','History of the runes'],['Runer er først og fremmest et alfabet. De ældste sikre fund er fra omkring 100-tallet, og nogle af de tidligste er danske, som Vimose-kammen fra Fyn med ordet "harja".|De 24 her er den ældre futhark. Vikingerne brugte mest den yngre med kun 16 tegn. Navnet futhark er bare de første seks lyde: F-U-Th-A-R-K.|Navnene på de 24 er rekonstrueret af sprogforskere, blandt andet ud fra senere runedigte fra England, Norge og Island.','Runes are first of all an alphabet. The oldest secure finds date from around the 2nd century, some of the earliest from Denmark, like the Vimose comb with the word "harja".|The 24 here are the Elder Futhark. Vikings mostly used the Younger one with just 16 signs. The name is simply the first six sounds: F-U-Th-A-R-K.|The names of the 24 are reconstructed by linguists, partly from later rune poems from England, Norway and Iceland.']],
+[['Spåede vikingerne med runer?','Did Vikings tell fortunes with runes?'],['Vi ved det ikke. Romeren Tacitus skrev omkring år 98, at germanerne kastede mærkede træstykker på et hvidt klæde og tog tre op. Han siger ikke, om mærkerne var runer.|Måden, man læser runer på i dag, er mest fra 1900-tallet. Den blanke rune blev kendt med Ralph Blums bog fra 1982, så den er ikke med her.|Nogle runer, blandt andre Othala, Sowilo og Tiwaz, blev misbrugt af nazisterne. Runerne er langt ældre end det, men det er godt at vide, før man får en tatovering.','We do not know. The Roman writer Tacitus wrote around AD 98 that Germanic people cast marked pieces of wood on a white cloth and picked up three. He does not say the marks were runes.|Today\'s way of reading runes is mostly from the 1900s. The blank rune became known through Ralph Blum\'s 1982 book, so it is left out here.|Some runes, including Othala, Sowilo and Tiwaz, were misused by the Nazis. Runes are far older than that, but it is good to know before getting a tattoo.']],
+[['Tarots historie','History of tarot'],['Tarot begyndte som et kortspil i Norditalien i 1400-tallet. Spådom med tarot blev først udbredt i Frankrig i slutningen af 1700-tallet.|Den mest kendte udgave er fra 1909. Pamela Colman Smith tegnede den, A.E. Waite stod bag, og i mange år var det mest hans navn, folk huskede.|De 22 store kort er de store temaer. De 56 små er hverdagen i fire kulører.','Tarot began as a card game in northern Italy in the 1400s. Fortune-telling with it only became common in France in the late 1700s.|The best known deck is from 1909. Pamela Colman Smith drew it, A.E. Waite directed it, and for years his was the name people remembered.|The 22 major cards are the big themes. The 56 minor ones are everyday life in four suits.']],
+[['Snyd: lær 56 kort på fire ord','Cheat: 56 cards in four words'],['Stave er energi. Bægre er følelser. Sværd er tanker. Mønter er det jordnære.|Tallene fortæller, hvor langt historien er: es er starten, fem er bøvl, ti er slutningen. Resten kan du næsten gætte.','Wands are energy. Cups are feelings. Swords are thoughts. Pentacles are practical things.|Numbers tell how far the story has come: ace is the start, five is trouble, ten is the end. You can nearly guess the rest.']],
+[['Omvendte kort','Reversed cards'],['Ligger kortet på hovedet, læser nogle det som bremset, indadvendt eller overdrevet. Det er slået fra som standard, for det fordobler det, du skal huske.|Ni runer ser ens ud begge veje og kan derfor aldrig være omvendte.','If a card lands upside down, some read it as blocked, turned inward or overdone. It is off by default, because it doubles what you must remember.|Nine runes look the same both ways, so they can never be reversed.']],
+[['Og så hønsene','And now the chickens'],['At spå med høns er ægte. Romerne havde hellige høns, og spiste de grådigt, var det et godt tegn.|I 249 f.Kr. ville hønsene ikke spise før slaget ved Drepana. Ifølge historien smed admiral Claudius Pulcher dem i havet: "Så kan de drikke." Han tabte slaget stort.','Fortune-telling with chickens is real. The Romans kept sacred chickens, and greedy eating was a good sign.|In 249 BC the chickens refused to eat before the battle of Drepana. The story goes that admiral Claudius Pulcher threw them into the sea so they could drink instead. He lost, badly.']]];
+const T={learn:['Lær','Learn'],draw:['Træk','Draw'],look:['Slå op','Look up'],guide:['Guide','Guide'],prac:['Øv','Practise'],log:['Dagbog','Diary'],r:['Runer','Runes'],t:['Tarot','Tarot'],go:['Bland og træk','Shuffle and draw'],rev:['Omvendte','Reversed'],tap:['Tryk på ét ad gangen.','Tap them one at a time.'],q:['Dit spørgsmål (valgfrit)','Your question (optional)'],up:['På hovedet','Reversed'],mem:['Husk det sådan','Remember it like this'],find:['Søg','Search'],save:['Gem i dagbogen','Save to diary'],saved:['Gemt','Saved'],empty:['Her er tomt endnu. Gemte træk ligger kun på din egen enhed.','Nothing here yet. Saved draws stay on your own device only.'],del:['Slet alt','Delete all'],sure:['Tryk igen for at slette','Tap again to delete'],five:['Fem spørgsmål. Det er det hele.','Five questions. That is all.'],start:['Start','Start'],next:['Næste','Next'],done:['Færdig. Godt klaret, gå ud og find et korn.','Done. Well played, go find a grain.'],what:['Hvad betyder den?','What does it mean?'],all:['Hele kortet','Full entry']};
+const t=k=>T[k][L()];
+let S={lang:'da',deck:'r',sp:0,rev:false,log:[],miss:{},at:{r:0,t:0}};
+try{Object.assign(S,JSON.parse(localStorage.cluckingfortune||'{}'))}catch(e){}
+const keep=()=>{try{localStorage.cluckingfortune=JSON.stringify(S)}catch(e){}};
+const rnd=n=>{const a=new Uint32Array(1),m=2**32-2**32%n;do crypto.getRandomValues(a);while(a[0]>=m);return a[0]%n};
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const art=c=>c.k=='r'?`<svg viewBox="0 0 60 100" aria-hidden="true"><path d="${c.path}"/></svg>`:c.art;
+const face=(c,rv,hide)=>`<span class="face ${c.k=='r'?'rune':''} ${rv?'rev':''}"><b>${hide?'&nbsp;':c.top}</b><span class="art">${art(c)}</span><b>${hide?'&nbsp;':esc(c.n[L()])}</b></span>`;
+const info=(c,rv)=>`<h2>${esc(c.n[L()])}${rv?' · '+t('up'):''}</h2><p class="say">${esc((rv?c.r:c.u)[L()])}</p><p class="mut">${t('mem')}: ${esc(c.h[L()])}</p>`;
+let tab='learn',L3=null,D=null,sel=-1,Q=null;
+const deckBtns=()=>`<div class="row">${['r','t'].map(d=>`<button data-deck="${d}" aria-pressed="${S.deck==d}" class="${S.deck==d?'on':''}">${t(d)}</button>`).join('')}</div>`;
+function nav(){document.documentElement.lang=S.lang;$('#lang').textContent=S.lang=='da'?'English':'Dansk';$('#nav').innerHTML=['learn','draw','look','guide','prac','log'].map(k=>`<button data-tab="${k}" class="${tab==k?'on':''}">${t(k)}</button>`).join('')}
+const FACTS=GUIDE.slice(1).flatMap(g=>g[1][0].split('|').map((d,i)=>[d,g[1][1].split('|')[i]]));
+const W={left:['Her slap du','You left off here'],known:['lært','learned'],go:['Vis mig én','Show me one'],got:['Jeg har den','Got it'],which:['Hvilken var det?','Which one was it?'],yes:['Ja!','Yes!'],no:['Tæt på. Den her var det:','Close. It was this one:'],on:['Videre','On'],stop:['Stop her. Alt er gemt.','Stop here. All is saved.'],end:['Tre nye i hovedet. Du er færdig for nu.','Three new ones in your head. Done for now.'],fact:['En lille historie med på vejen','A little history to go'],more:['Tre til','Three more'],again:['Du har været hele vejen rundt. Sejt! Start forfra, eller træk et kort.','You have been all the way round. Nice! Start over, or draw one.'],over:['Forfra','Start over'],intro:['Tre ad gangen, cirka et minut. Du kan gå midt i det hele, appen husker stedet.','Three at a time, about a minute. Wander off whenever you like, the app keeps your place.']};
+const w=k=>W[k][L()];
+const at=()=>S.at[S.deck]||0;
+const V={
+learn(){const p=deck(),n=at(),bar=`<p class="mut">${n} / ${p.length} ${w('known')}</p>`;
+if(!L3){if(n>=p.length)return deckBtns()+`<p class="say">${w('again')}</p><button id="over">${w('over')}</button>`;
+return deckBtns()+`<div class="q">${face(p[n],0,1)}<p>${n?w('left')+'. ':''}${w('intro')}</p><button class="go" id="lgo" style="text-align:center;font-size:21px">${w('go')}</button>${bar}</div>`}
+if(L3.s=='end'){const f=FACTS[Math.floor(Math.max(0,n-1)/3)%FACTS.length];return`<div class="q"><p class="say">${w('end')}</p><p class="hen">🐔 ${HEN[L3.h][L()]}</p><b>${w('fact')}</b><p style="margin:0">${f[L()]}</p>${n<p.length?`<button id="lgo">${w('more')}</button>`:''}${bar}</div>`}
+const c=p[n];if(L3.s=='see')return`<div class="q">${face(c)}<div>${info(c)}</div><button class="go" id="lgot" style="text-align:center">${w('got')}</button><button id="lstop" style="text-align:center">${w('stop')}</button></div>`;
+return`<div class="q"><p class="say">${esc(c.u[L()])}</p><b>${w('which')}</b><div class="row" style="justify-content:center">${L3.o.map(o=>`<button data-l="${o}" ${L3.a?'disabled':''} aria-label="${esc(byId(o).n[L()])}" class="${L3.a&&o==c.id?'sel':''}" style="padding:0;overflow:hidden">${face(byId(o),0,byId(o).k=='r'&&!L3.a)}</button>`).join('')}</div>${L3.a?`<p>${L3.a==c.id?w('yes'):w('no')+' <b>'+esc(c.n[L()])+'</b>. '+esc(c.h[L()])}</p><button class="go" id="lnext" style="text-align:center">${w('on')}</button>`:''}</div>`},
+draw(){const sp=SP[S.deck],s=sp[S.sp]||sp[0];let h=deckBtns()+`<div class="row">${sp.map((x,i)=>`<button data-sp="${i}" class="${x==s?'on':''}">${x[0][L()]}</button>`).join('')}</div><p>${s[1][L()]}</p><div class="row"><input id="q" maxlength="200" aria-label="${t('q')}" placeholder="${t('q')}" style="flex:1;min-width:200px" value="${esc(D?D.q:'')}"><label><input type="checkbox" id="rev" style="min-height:0" ${S.rev?'checked':''}> ${t('rev')}</label><button class="go" id="go">${t('go')}</button></div>`;
+if(D){h+=`<p class="mut">${t('tap')}</p><div id="cards">${D.c.map((x,i)=>{const c=byId(x.id);return`<div class="slot"><button data-i="${i}" class="${sel==i?'sel':''}" aria-label="${esc(s[2][i][L()]+(x.o?': '+c.n[L()]:''))}">${x.o?face(c,x.r):`<span class="back">${i+1}</span>`}</button>${s[2][i][L()]}</div>`}).join('')}</div>`;
+if(sel>=0){const x=D.c[sel];h+=`<div class="box read" aria-live="polite"><div class="mut">${s[2][sel][L()]}</div>${info(byId(x.id),x.r)}<p class="hen">🐔 ${HEN[x.h][L()]}</p></div>`}
+if(D.c.every(x=>x.o))h+=`<button id="save" ${D.s?'disabled':''}>${t(D.s?'saved':'save')}</button>`}return h},
+guide:()=>GUIDE.map((g,i)=>`<details ${i?'':'open'}><summary>${g[0][L()]}</summary>${g[1][L()].split('|').map(p=>`<p>${p}</p>`).join('')}</details>`).join(''),
+look:()=>deckBtns()+`<input id="find" aria-label="${t('find')}" placeholder="${t('find')}"><div id="one"></div><div class="grid" style="margin-top:14px">${deck().map(c=>`<button data-c="${c.id}">${face(c)}</button>`).join('')}</div>`,
+prac(){if(!Q)return deckBtns()+`<p>${t('five')}</p><button class="go" id="qs">${t('start')}</button>`;
+if(Q.i>=5)return`<p class="say">${t('done')}</p><p>${Q.ok}/5</p><button id="qs">${t('start')}</button>`;
+const q=Q.q[Q.i];return`<div class="q"><div class="mut">${Q.i+1}/5</div>${face(q.c,0,q.c.k=='r')}<b>${t('what')}</b>${q.o.map(o=>`<button data-a="${o.id}" ${Q.a?'disabled':''} class="${Q.a?(o==q.c?'good':o.id==Q.a?'bad':''):''}">${esc(o.u[L()])}</button>`).join('')}${Q.a?`<div>${info(q.c)}<button class="go" id="qn">${t('next')}</button></div>`:''}</div>`},
+log:()=>S.log.length?S.log.map(e=>`<div class="box"><b>${esc(new Date(e.d).toLocaleString(S.lang=='da'?'da-DK':'en-GB',{dateStyle:'medium',timeStyle:'short'}))}</b> <span class="mut">${esc(e.q)}</span>${e.c.map((x,i)=>{const c=byId(x.id);return`<div>${SP[e.k][e.sp][2][i][L()]}: <b>${esc(c.n[L()])}</b>${x.r?' ('+t('up').toLowerCase()+')':''}. ${esc((x.r?c.r:c.u)[L()])}</div>`}).join('')}</div>`).join('')+`<button id="del">${t('del')}</button>`:`<p>${t('empty')}</p>`};
+function show(){nav();$('#m').innerHTML=V[tab]()}
+function quiz(){const p=deck(),w=[...p];p.forEach(c=>{for(let i=0;i<(S.miss[c.id]||0)*4;i++)w.push(c)});const pick=[];for(const c of shuf(w)){if(!pick.includes(c))pick.push(c);if(pick.length==5)break}
+Q={i:0,ok:0,a:null,q:pick.map(c=>({c,o:shuf([c,...shuf(p.filter(x=>x!=c)).slice(0,2)])}))}}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(b.id=='lang')S.lang=S.lang=='da'?'en':'da';
+else if(d.tab){tab=d.tab;Q=null;L3=null}
+else if(b.id=='over'){S.at[S.deck]=0;L3=null}
+else if(b.id=='lgo')L3={s:'see',k:0,h:rnd(HEN.length)};
+else if(b.id=='lstop')L3=null;
+else if(b.id=='lgot'){const p=deck(),c=p[at()];L3.s='ask';L3.a=null;L3.o=shuf([c,...shuf(p.filter(x=>x!=c)).slice(0,1)]).map(x=>x.id)}
+else if(d.l){L3.a=d.l;const c=deck()[at()];if(d.l!=c.id)S.miss[c.id]=Math.min(3,(S.miss[c.id]||0)+1)}
+else if(b.id=='lnext'){S.at[S.deck]=at()+1;L3.k++;L3.s=L3.k>=3||at()>=deck().length?'end':'see'}
+else if(d.deck){S.deck=d.deck;S.sp=0;D=null;sel=-1;Q=null;L3=null}
+else if(d.sp){S.sp=+d.sp;D=null;sel=-1}
+else if(b.id=='go'){D={q:$('#q').value,c:shuf(deck()).slice(0,SP[S.deck][S.sp][2].length).map(c=>({id:c.id,r:!!(S.rev&&c.r&&rnd(2)),h:rnd(HEN.length),o:false}))};sel=-1}
+else if(d.i){D.q=$('#q').value;sel=+d.i;D.c[sel].o=true}
+else if(b.id=='save'){S.log.unshift({d:Date.now(),k:S.deck,sp:S.sp,q:$('#q').value,c:D.c.map(x=>({id:x.id,r:x.r}))});S.log=S.log.slice(0,100);D.q=$('#q').value;D.s=true}
+else if(d.c){const c=byId(d.c);$('#one').innerHTML=`<div class="box">${info(c)}${c.r?`<p><b>${t('up')}:</b> ${esc(c.r[L()])}</p>`:''}</div>`;$('#one').scrollIntoView({block:'center'});return}
+else if(b.id=='qs')quiz();
+else if(d.a){Q.a=d.a;const c=Q.q[Q.i].c;if(d.a==c.id){Q.ok++;S.miss[c.id]=Math.max(0,(S.miss[c.id]||0)-1)}else S.miss[c.id]=Math.min(3,(S.miss[c.id]||0)+1)}
+else if(b.id=='qn'){Q.i++;Q.a=null}
+else if(b.id=='del'){if(b.dataset.s)S.log=[];else{b.dataset.s=1;b.textContent=t('sure');return}}
+else return;keep();show();if(d.i)$(`[data-i="${d.i}"]`).focus({preventScroll:true})});
+document.addEventListener('change',e=>{if(e.target.id=='rev'){S.rev=e.target.checked;keep()}});
+document.addEventListener('input',e=>{if(e.target.id=='find'){const v=e.target.value.toLowerCase();$$('[data-c]').forEach(b=>{const c=byId(b.dataset.c);b.hidden=!(c.n.join()+c.u.join()+c.h.join()).toLowerCase().includes(v)})}});
+if(!SP[S.deck][S.sp])S.sp=0;show();
+</script></body></html>
